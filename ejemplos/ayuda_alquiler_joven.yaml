@@ -1,0 +1,101 @@
+# Ejemplo completo: formulario propio que combina bloques estándar con
+# secciones específicas del procedimiento.
+#   formularios-pdf generar ejemplos/ayuda_alquiler_joven.yaml
+formulario:
+  titulo: Solicitud de ayuda al alquiler para jóvenes
+  subtitulo: Convocatoria anual de ayudas al alquiler de vivienda habitual
+  version: "2026.1"
+  color: "#2E5E4E"            # color corporativo de cabeceras
+  registro: true              # recuadro para el sello de registro
+  organismo:
+    nombre: Consejería de Vivienda (ejemplo)
+    unidad: Dirección General de Vivienda
+    dir3: A00000000
+    # escudo: escudo.png      # ruta a una imagen PNG/JPG
+  procedimiento:
+    nombre: Ayudas al alquiler para jóvenes
+    codigo: VIV-AJ-2026
+    sia: "000000"
+  proteccion_datos:
+    responsable: "{{organismo.unidad}}"
+    finalidad: Gestión de las ayudas al alquiler para jóvenes.
+    legitimacion: Ejercicio de poderes públicos (art. 6.1.e RGPD).
+    destinatarios: Base de Datos Nacional de Subvenciones.
+    informacion_adicional: Consulte la sede electrónica.
+  pie: Bases reguladoras publicadas en el boletín oficial correspondiente.
+
+secciones:
+  - incluir: solicitante
+    omitir: [tipo_persona]
+    modificar:
+      nombre: {etiqueta: Nombre}
+    campos_adicionales:
+      - id: fecha_nacimiento
+        tipo: fecha
+        etiqueta: Fecha de nacimiento
+        obligatorio: true
+        ancho: 6
+      - id: sexo
+        tipo: lista
+        etiqueta: Sexo
+        ancho: 6
+        opciones: [Mujer, Hombre, Prefiere no indicarlo]
+
+  - incluir: representante
+    incluida: false            # sección opcional desactivada por defecto
+
+  - incluir: notificacion
+
+  - id: vivienda
+    titulo: Datos de la vivienda arrendada
+    descripcion: La vivienda debe constituir la residencia habitual y permanente de la persona solicitante.
+    campos:
+      - {id: direccion, etiqueta: Dirección completa, obligatorio: true, ancho: 9}
+      - {id: cp, tipo: cp, etiqueta: Código postal, obligatorio: true, ancho: 3}
+      - {id: ref_catastral, etiqueta: Referencia catastral, ancho: 6, max: 20}
+      - {id: renta, tipo: importe, etiqueta: Renta mensual, obligatorio: true, ancho: 3}
+      - {id: fecha_contrato, tipo: fecha, etiqueta: Fecha del contrato, obligatorio: true, ancho: 3}
+      - id: regimen
+        tipo: opciones
+        etiqueta: Modalidad
+        obligatorio: true
+        columnas_opciones: 3
+        opciones: [Vivienda completa, Habitación, Vivienda compartida]
+
+  - id: unidad_convivencia
+    titulo: Unidad de convivencia
+    campos:
+      - id: miembros
+        tipo: tabla
+        etiqueta: Personas que residen en la vivienda (excluida la solicitante)
+        filas: 4
+        columnas:
+          - {etiqueta: Nombre y apellidos, ancho: 3}
+          - {etiqueta: NIF/NIE, ancho: 1.2}
+          - {etiqueta: Parentesco, ancho: 1.3}
+          - {etiqueta: Ingresos anuales, ancho: 1.3}
+      - {id: ingresos_totales, tipo: importe, etiqueta: Ingresos totales de la unidad, ancho: 6}
+      - {id: num_miembros, tipo: numero, etiqueta: Nº total de miembros, ancho: 6}
+
+  - incluir: datos_bancarios
+
+  - incluir: declaracion_responsable
+    modificar:
+      declaraciones:
+        obligatorio: true
+        opciones:
+          - Que son ciertos los datos consignados en la presente solicitud.
+          - Que ni la persona solicitante ni ningún miembro de la unidad de convivencia es propietario de otra vivienda.
+          - Que no existe relación de parentesco hasta segundo grado con la persona arrendadora.
+
+  - incluir: documentacion
+    modificar:
+      documentos:
+        opciones:
+          - Contrato de arrendamiento
+          - Justificantes de pago de las tres últimas mensualidades
+          - Certificado de empadronamiento colectivo
+
+  - incluir: oposicion_consulta
+  - incluir: proteccion_datos
+  - incluir: firma

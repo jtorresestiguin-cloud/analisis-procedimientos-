@@ -1,0 +1,31 @@
+# Solicitud genérica (instancia general) para cualquier trámite sin modelo específico.
+formulario:
+  titulo: Instancia general
+  subtitulo: Solicitud genérica de iniciación de procedimiento a instancia de parte
+  version: "1.0"
+  organismo:
+    nombre: Ayuntamiento de Ejemplo
+    unidad: Registro General
+    dir3: L01000000
+  procedimiento:
+    nombre: Instancia general
+    codigo: IG-001
+  proteccion_datos:
+    responsable: "{{organismo.nombre}}"
+    finalidad: Tramitación de la solicitud presentada y comunicaciones derivadas de la misma.
+    legitimacion: >-
+      Cumplimiento de una obligación legal y ejercicio de poderes públicos
+      (art. 6.1.c y e RGPD) conforme a la Ley 39/2015.
+    destinatarios: No se cederán datos a terceros salvo obligación legal.
+    informacion_adicional: Puede consultar la información adicional en la sede electrónica del organismo.
+  pie: Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas.
+secciones:
+  - incluir: solicitante
+  - incluir: representante
+  - incluir: notificacion
+  - incluir: expone_solicita
+  - incluir: documentacion
+    opcional: true
+    pregunta: ¿Incluir un apartado de documentación aportada?
+  - incluir: proteccion_datos
+  - incluir: firma

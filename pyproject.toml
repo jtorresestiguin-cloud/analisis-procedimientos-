@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formularios-pdf"
+version = "0.1.0"
+description = "Generador de formularios PDF rellenables para las administraciones públicas, por secciones y configurable según el procedimiento."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "EUPL-1.2" }
+dependencies = ["reportlab>=4.0", "pypdf>=4.0", "PyYAML>=6.0"]
+
+[project.scripts]
+formularios-pdf = "formularios_pdf.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["formularios_pdf*"]
+
+[tool.setuptools.package-data]
+formularios_pdf = ["plantillas/**/*.yaml"]

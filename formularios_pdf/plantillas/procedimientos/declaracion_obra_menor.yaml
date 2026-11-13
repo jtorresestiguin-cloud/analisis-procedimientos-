@@ -1,0 +1,97 @@
+# Declaración responsable para obras menores (urbanismo).
+formulario:
+  titulo: Declaración responsable de obra menor
+  subtitulo: Comunicación previa de obras que no requieren proyecto técnico
+  version: "1.0"
+  organismo:
+    nombre: Ayuntamiento de Ejemplo
+    unidad: Área de Urbanismo
+    dir3: L01000000
+  procedimiento:
+    nombre: Declaración responsable de obra menor
+    codigo: URB-DR-01
+  proteccion_datos:
+    responsable: "{{organismo.nombre}}"
+    finalidad: Control urbanístico de las obras declaradas y liquidación de tributos asociados.
+    legitimacion: Ejercicio de poderes públicos (art. 6.1.e RGPD) conforme a la normativa urbanística.
+    destinatarios: Administración tributaria competente.
+    informacion_adicional: Puede consultar la información adicional en la sede electrónica del organismo.
+  pie: Art. 69 de la Ley 39/2015 · Normativa urbanística de aplicación.
+secciones:
+  - incluir: solicitante
+    titulo: Datos de la persona promotora
+  - incluir: representante
+  - incluir: notificacion
+  - id: emplazamiento
+    titulo: Emplazamiento de la obra
+    campos:
+      - id: direccion
+        etiqueta: Dirección de la obra
+        obligatorio: true
+        ancho: 8
+      - id: ref_catastral
+        etiqueta: Referencia catastral
+        obligatorio: true
+        max: 20
+        ancho: 4
+  - id: obra
+    titulo: Descripción de la obra
+    campos:
+      - id: tipo_obra
+        tipo: casillas
+        etiqueta: Tipo de actuación
+        columnas_opciones: 2
+        opciones:
+          - Reforma interior de vivienda o local
+          - Sustitución de solados o alicatados
+          - Reparación de cubiertas
+          - Pintura o revoco de fachadas
+          - Sustitución de carpintería exterior
+          - Otras obras menores
+      - id: descripcion
+        tipo: texto_largo
+        etiqueta: Descripción detallada de las obras
+        obligatorio: true
+        lineas: 5
+      - id: presupuesto
+        tipo: importe
+        etiqueta: Presupuesto de ejecución material
+        obligatorio: true
+        ancho: 4
+      - id: duracion
+        tipo: numero
+        etiqueta: Duración prevista (días)
+        ancho: 4
+      - id: fecha_inicio
+        tipo: fecha
+        etiqueta: Fecha prevista de inicio
+        ancho: 4
+      - id: ocupa_via
+        tipo: opciones
+        etiqueta: ¿Requiere ocupación de la vía pública (andamios, contenedores...)?
+        opciones: ["Sí", "No"]
+        columnas_opciones: 2
+        ancho: 6
+      - id: empresa
+        etiqueta: Empresa constructora (si procede)
+        ancho: 6
+  - incluir: declaracion_responsable
+    modificar:
+      declaraciones:
+        obligatorio: true
+        opciones:
+          - Que las obras no afectan a la estructura, ni a elementos protegidos, ni alteran el uso.
+          - Que cumplen la normativa urbanística vigente y dispongo de la documentación que así lo acredita.
+          - Que me comprometo a mantener el cumplimiento durante el tiempo de ejecución.
+          - Que la gestión de residuos se realizará conforme a la normativa vigente.
+  - incluir: documentacion
+    modificar:
+      documentos:
+        opciones:
+          - Presupuesto detallado de las obras
+          - Croquis o planos de la actuación
+          - Fotografías del estado actual
+          - Justificante del pago de tasas e impuestos
+          - Documento acreditativo de la representación
+  - incluir: proteccion_datos
+  - incluir: firma

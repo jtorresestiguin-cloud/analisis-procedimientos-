@@ -1,0 +1,13 @@
+id: expone_solicita
+titulo: Expone y solicita
+campos:
+  - id: expone
+    tipo: texto_largo
+    etiqueta: Expone (hechos, razones y fundamentos)
+    obligatorio: true
+    lineas: 8
+  - id: solicita
+    tipo: texto_largo
+    etiqueta: Solicita (petición concreta)
+    obligatorio: true
+    lineas: 5

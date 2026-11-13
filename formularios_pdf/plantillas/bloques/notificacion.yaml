@@ -1,0 +1,25 @@
+# Medio de notificación (arts. 14 y 41 Ley 39/2015)
+id: notificacion
+titulo: Medio de notificación
+descripcion: >-
+  Las personas jurídicas y los sujetos obligados por el art. 14.2 de la Ley 39/2015
+  deberán relacionarse con la Administración por medios electrónicos.
+campos:
+  - id: medio
+    tipo: opciones
+    etiqueta: Deseo ser notificado/a por
+    obligatorio: true
+    opciones:
+      - Notificación electrónica (sede electrónica / Carpeta Ciudadana)
+      - Notificación en papel en el domicilio indicado
+    columnas_opciones: 1
+  - id: email_aviso
+    tipo: email
+    etiqueta: Correo electrónico para avisos de notificación
+    ancho: 6
+  - id: movil_aviso
+    tipo: telefono
+    etiqueta: Móvil para avisos de notificación
+    ancho: 6
+  - id: domicilio_alternativo
+    etiqueta: Domicilio a efectos de notificación (solo si es distinto del indicado)

@@ -1,0 +1,65 @@
+# Datos de la persona interesada (art. 66 Ley 39/2015)
+id: solicitante
+titulo: Datos de la persona solicitante
+campos:
+  - id: tipo_persona
+    tipo: opciones
+    etiqueta: Tipo de persona
+    obligatorio: true
+    opciones: [Persona física, Persona jurídica]
+    columnas_opciones: 2
+    ancho: 6
+  - id: nif
+    tipo: nif
+    etiqueta: NIF / NIE / CIF
+    obligatorio: true
+    ancho: 6
+  - id: nombre
+    etiqueta: Nombre o razón social
+    obligatorio: true
+    ancho: 6
+  - id: apellido1
+    etiqueta: Primer apellido
+    ancho: 3
+  - id: apellido2
+    etiqueta: Segundo apellido
+    ancho: 3
+  - id: via
+    etiqueta: Domicilio (tipo de vía y nombre)
+    obligatorio: true
+    ancho: 6
+  - id: numero
+    etiqueta: Número
+    ancho: 2
+  - id: piso
+    etiqueta: Piso / puerta
+    ancho: 2
+  - id: cp
+    tipo: cp
+    etiqueta: Código postal
+    obligatorio: true
+    ancho: 2
+  - id: municipio
+    etiqueta: Municipio
+    obligatorio: true
+    ancho: 5
+  - id: provincia
+    etiqueta: Provincia
+    obligatorio: true
+    ancho: 4
+  - id: pais
+    etiqueta: País
+    valor: España
+    ancho: 3
+  - id: telefono
+    tipo: telefono
+    etiqueta: Teléfono
+    ancho: 3
+  - id: movil
+    tipo: telefono
+    etiqueta: Teléfono móvil
+    ancho: 3
+  - id: email
+    tipo: email
+    etiqueta: Correo electrónico
+    ancho: 6

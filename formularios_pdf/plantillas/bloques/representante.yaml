@@ -1,0 +1,38 @@
+# Representación (art. 5 Ley 39/2015)
+id: representante
+titulo: Datos de la persona representante
+opcional: true
+pregunta: ¿Puede la persona interesada actuar mediante representante?
+descripcion: >-
+  Cumplimentar solo si se actúa por medio de representante. La representación
+  deberá acreditarse por cualquier medio válido en Derecho (art. 5 de la Ley 39/2015).
+campos:
+  - id: nif
+    tipo: nif
+    etiqueta: NIF / NIE
+    ancho: 3
+  - id: nombre
+    etiqueta: Nombre o razón social
+    ancho: 3
+  - id: apellido1
+    etiqueta: Primer apellido
+    ancho: 3
+  - id: apellido2
+    etiqueta: Segundo apellido
+    ancho: 3
+  - id: email
+    tipo: email
+    etiqueta: Correo electrónico
+    ancho: 6
+  - id: telefono
+    tipo: telefono
+    etiqueta: Teléfono
+    ancho: 6
+  - id: acreditacion
+    tipo: opciones
+    etiqueta: La representación se acredita mediante
+    opciones:
+      - Inscripción en el registro electrónico de apoderamientos
+      - Documento de representación que se adjunta
+      - Comparecencia personal
+    columnas_opciones: 1

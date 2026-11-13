@@ -1,0 +1,13 @@
+# Declaración responsable (art. 69 Ley 39/2015). Las declaraciones concretas se
+# configuran en cada procedimiento con `modificar`.
+id: declaracion_responsable
+titulo: Declaración responsable
+descripcion: >-
+  La persona abajo firmante DECLARA bajo su responsabilidad (art. 69 Ley 39/2015):
+campos:
+  - id: declaraciones
+    tipo: casillas
+    etiqueta: ""
+    columnas_opciones: 1
+    opciones:
+      - Que son ciertos los datos consignados en la presente solicitud.

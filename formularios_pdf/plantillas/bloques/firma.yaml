@@ -1,0 +1,21 @@
+id: firma
+titulo: Lugar, fecha y firma
+mantener_junta: true
+campos:
+  - id: lugar
+    etiqueta: Lugar
+    obligatorio: true
+    ancho: 6
+  - id: fecha
+    tipo: fecha
+    etiqueta: Fecha
+    obligatorio: true
+    ancho: 6
+  - id: firma
+    tipo: firma
+    etiqueta: Firma de la persona solicitante o representante
+    ancho: 7
+  - id: destinatario
+    tipo: informativo
+    ancho: 5
+    texto: "<b>DIRIGIDO A:</b><br/>{{organismo.nombre}}<br/>{{organismo.unidad}}"

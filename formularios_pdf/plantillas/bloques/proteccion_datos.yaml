@@ -1,0 +1,24 @@
+# Información básica sobre protección de datos (art. 13 RGPD y art. 11 LOPDGDD).
+# Los textos se toman de `formulario.proteccion_datos` del procedimiento.
+id: proteccion_datos
+titulo: Información básica sobre protección de datos
+mantener_junta: true
+campos:
+  - id: info_rgpd
+    tipo: tabla_info
+    filas:
+      - titulo: Responsable
+        texto: "{{proteccion_datos.responsable}}"
+      - titulo: Finalidad
+        texto: "{{proteccion_datos.finalidad}}"
+      - titulo: Legitimación
+        texto: "{{proteccion_datos.legitimacion}}"
+      - titulo: Destinatarios
+        texto: "{{proteccion_datos.destinatarios}}"
+      - titulo: Derechos
+        texto: >-
+          Puede ejercer los derechos de acceso, rectificación, supresión, oposición,
+          limitación del tratamiento y portabilidad, así como presentar una reclamación
+          ante la Agencia Española de Protección de Datos.
+      - titulo: Información adicional
+        texto: "{{proteccion_datos.informacion_adicional}}"

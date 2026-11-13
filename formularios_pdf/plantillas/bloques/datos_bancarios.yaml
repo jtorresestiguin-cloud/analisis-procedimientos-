@@ -1,0 +1,16 @@
+id: datos_bancarios
+titulo: Datos bancarios
+descripcion: Cuenta en la que se solicita el ingreso. La persona solicitante debe ser titular de la cuenta.
+campos:
+  - id: titular
+    etiqueta: Titular de la cuenta
+    obligatorio: true
+    ancho: 5
+  - id: iban
+    tipo: iban
+    etiqueta: IBAN
+    obligatorio: true
+    ancho: 7
+  - id: entidad
+    etiqueta: Entidad financiera
+    ancho: 12

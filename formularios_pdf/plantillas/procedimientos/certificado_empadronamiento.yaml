@@ -1,0 +1,65 @@
+# Solicitud de volante o certificado de empadronamiento.
+formulario:
+  titulo: Solicitud de certificado de empadronamiento
+  subtitulo: Volante o certificado del Padrón Municipal de Habitantes
+  version: "1.0"
+  registro: false
+  organismo:
+    nombre: Ayuntamiento de Ejemplo
+    unidad: Negociado de Estadística y Padrón
+    dir3: L01000000
+  procedimiento:
+    nombre: Certificados de empadronamiento
+    codigo: PAD-CERT
+  proteccion_datos:
+    responsable: "{{organismo.nombre}}"
+    finalidad: Gestión del Padrón Municipal de Habitantes y expedición de certificados.
+    legitimacion: Cumplimiento de una obligación legal (art. 6.1.c RGPD) conforme a la Ley 7/1985 (arts. 15 a 17).
+    destinatarios: No se cederán datos a terceros salvo obligación legal.
+    informacion_adicional: Puede consultar la información adicional en la sede electrónica del organismo.
+  pie: Ley 7/1985, Reguladora de las Bases del Régimen Local · RD 1690/1986.
+secciones:
+  - incluir: solicitante
+    omitir: [tipo_persona]
+    modificar:
+      nif: {etiqueta: DNI / NIE / Pasaporte}
+      nombre: {etiqueta: Nombre}
+  - incluir: representante
+    incluida: false
+  - id: certificado
+    titulo: Datos del certificado
+    campos:
+      - id: tipo
+        tipo: opciones
+        etiqueta: Tipo de documento
+        obligatorio: true
+        columnas_opciones: 2
+        opciones: [Volante de empadronamiento, Certificado de empadronamiento]
+      - id: alcance
+        tipo: opciones
+        etiqueta: Alcance
+        obligatorio: true
+        columnas_opciones: 2
+        opciones: [Individual, Colectivo (todas las personas de la vivienda)]
+      - id: historico
+        tipo: casilla
+        etiqueta: Con histórico de domicilios
+        ancho: 6
+      - id: copias
+        tipo: numero
+        etiqueta: Nº de copias
+        valor: 1
+        ancho: 6
+      - id: finalidad
+        tipo: lista
+        etiqueta: Finalidad
+        obligatorio: true
+        opciones: [Trámites administrativos, Matrícula escolar, Prestaciones sociales, Otros]
+  - incluir: notificacion
+    titulo: Forma de entrega
+    modificar:
+      medio:
+        etiqueta: Deseo recibir el documento
+        opciones: [En la sede electrónica, Por correo postal en el domicilio indicado, Recogida presencial]
+  - incluir: proteccion_datos
+  - incluir: firma

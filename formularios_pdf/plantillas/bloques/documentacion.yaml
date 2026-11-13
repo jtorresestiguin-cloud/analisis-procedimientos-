@@ -1,0 +1,18 @@
+# Documentación que se acompaña. Las opciones se definen en cada procedimiento
+# con `modificar: {documentos: {opciones: [...]}}`.
+id: documentacion
+titulo: Documentación que se aporta
+descripcion: >-
+  No es necesario aportar documentos que ya obren en poder de la Administración
+  o hayan sido elaborados por cualquier Administración (art. 28.2 Ley 39/2015).
+campos:
+  - id: documentos
+    tipo: casillas
+    etiqueta: Marque los documentos que adjunta
+    columnas_opciones: 1
+    opciones:
+      - Documento acreditativo de la representación
+  - id: otros
+    tipo: texto_largo
+    etiqueta: Otros documentos
+    lineas: 2

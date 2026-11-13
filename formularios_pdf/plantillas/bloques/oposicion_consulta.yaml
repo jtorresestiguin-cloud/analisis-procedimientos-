@@ -1,0 +1,18 @@
+# Consulta de datos por la Administración (art. 28.2 Ley 39/2015)
+id: oposicion_consulta
+titulo: Consulta de datos
+campos:
+  - id: info
+    tipo: informativo
+    texto: >-
+      De acuerdo con el art. 28.2 de la Ley 39/2015, la Administración consultará o
+      recabará los documentos y datos necesarios para la tramitación de este
+      procedimiento a través de las redes corporativas o plataformas de intermediación
+      de datos, salvo que la persona interesada se oponga expresamente.
+  - id: oposicion
+    tipo: casilla
+    etiqueta: >-
+      ME OPONGO a la consulta de mis datos, y aporto los documentos acreditativos
+      correspondientes.
+  - id: motivo
+    etiqueta: Motivo de la oposición

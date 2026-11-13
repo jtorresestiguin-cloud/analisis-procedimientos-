@@ -1,0 +1,116 @@
+# Solicitud de subvención en régimen de concurrencia competitiva (Ley 38/2003).
+formulario:
+  titulo: Solicitud de subvención
+  subtitulo: Convocatoria de subvenciones en régimen de concurrencia competitiva
+  version: "1.0"
+  organismo:
+    nombre: Ayuntamiento de Ejemplo
+    unidad: Área de Servicios Sociales
+    dir3: L01000000
+  procedimiento:
+    nombre: Subvenciones a entidades sin ánimo de lucro
+    codigo: SUB-001
+    sia: "000000"
+  proteccion_datos:
+    responsable: "{{organismo.nombre}}"
+    finalidad: Gestión de la convocatoria de subvenciones, su justificación y control.
+    legitimacion: >-
+      Ejercicio de poderes públicos (art. 6.1.e RGPD) conforme a la Ley 38/2003,
+      General de Subvenciones.
+    destinatarios: Base de Datos Nacional de Subvenciones (art. 20 Ley 38/2003).
+    informacion_adicional: Puede consultar la información adicional en la sede electrónica del organismo.
+  pie: Ley 38/2003, de 17 de noviembre, General de Subvenciones · Ley 39/2015.
+secciones:
+  - incluir: solicitante
+    titulo: Datos de la entidad solicitante
+    modificar:
+      tipo_persona: {valor: Persona jurídica}
+  - incluir: representante
+    titulo: Datos de la persona representante legal
+  - incluir: notificacion
+  - id: proyecto
+    titulo: Datos del proyecto o actividad
+    campos:
+      - id: denominacion
+        etiqueta: Denominación del proyecto
+        obligatorio: true
+      - id: linea
+        tipo: lista
+        etiqueta: Línea de subvención
+        obligatorio: true
+        ancho: 6
+        opciones: [Línea 1 - Acción social, Línea 2 - Cultura, Línea 3 - Deporte]
+      - id: ambito
+        tipo: lista
+        etiqueta: Ámbito territorial
+        ancho: 6
+        opciones: [Municipal, Comarcal, Provincial, Autonómico]
+      - id: fecha_inicio
+        tipo: fecha
+        etiqueta: Fecha de inicio
+        obligatorio: true
+        ancho: 3
+      - id: fecha_fin
+        tipo: fecha
+        etiqueta: Fecha de finalización
+        obligatorio: true
+        ancho: 3
+      - id: beneficiarios
+        tipo: numero
+        etiqueta: Nº de personas beneficiarias
+        ancho: 6
+      - id: descripcion
+        tipo: texto_largo
+        etiqueta: Descripción y objetivos del proyecto
+        obligatorio: true
+        lineas: 6
+  - id: presupuesto
+    titulo: Presupuesto
+    campos:
+      - id: partidas
+        tipo: tabla
+        etiqueta: Desglose de gastos
+        filas: 5
+        columnas:
+          - {etiqueta: Concepto, ancho: 4}
+          - {etiqueta: Importe (€), ancho: 1.3, tipo: importe}
+      - id: coste_total
+        tipo: importe
+        etiqueta: Coste total del proyecto
+        obligatorio: true
+        ancho: 4
+      - id: importe_solicitado
+        tipo: importe
+        etiqueta: Importe solicitado
+        obligatorio: true
+        ancho: 4
+      - id: otras_ayudas
+        tipo: importe
+        etiqueta: Otras ayudas obtenidas para el mismo fin
+        ancho: 4
+  - incluir: datos_bancarios
+  - incluir: declaracion_responsable
+    salto_pagina: false
+    modificar:
+      declaraciones:
+        obligatorio: true
+        opciones:
+          - Que son ciertos los datos consignados en la presente solicitud.
+          - Que la entidad no está incursa en ninguna de las prohibiciones del art. 13 de la Ley 38/2003.
+          - Que se halla al corriente en el cumplimiento de sus obligaciones tributarias y con la Seguridad Social.
+          - Que se halla al corriente en el pago de obligaciones por reintegro de subvenciones.
+          - Que se compromete a comunicar la obtención de otras ayudas para la misma finalidad.
+  - incluir: documentacion
+    modificar:
+      documentos:
+        opciones:
+          - Memoria explicativa del proyecto
+          - Presupuesto detallado de ingresos y gastos
+          - Estatutos de la entidad (si no obran en poder de la Administración)
+          - Certificado de titularidad de la cuenta bancaria
+          - Documento acreditativo de la representación
+  - incluir: oposicion_consulta
+  - incluir: proteccion_datos
+  - incluir: firma
+    modificar:
+      firma: {etiqueta: Firma de la persona representante legal}
