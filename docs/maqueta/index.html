@@ -1,0 +1,809 @@
+<title>Análisis de procedimientos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Maqueta sobria: barra superior con los cuatro pasos, contenido en una columna de hasta 1200px, superficies blancas sobre fondo gris azulado */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --sunken: #eef1f5;
+  --ink: #17202b;
+  --muted: #5a6575;
+  --line: #dfe4ea;
+  --accent: #1d4f91;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5edf8;
+  --ok: #2b7a4b;   --ok-soft: #e3f2e9;
+  --warn: #9a5b00; --warn-soft: #fbefd9;
+  --bad: #b3261e;  --bad-soft: #fbe6e4;
+  --base: #8a96a8;
+  --font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #161d26; --sunken: #1c2530; --ink: #e5eaf1; --muted: #9aa5b4; --line: #283342;
+    --accent: #84b2ee; --accent-ink: #0f141a; --accent-soft: #1c2c44;
+    --ok: #6cc596; --ok-soft: #173326; --warn: #e5a74a; --warn-soft: #362812; --bad: #f08379; --bad-soft: #3a1c1a; --base: #6f7c8f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #161d26; --sunken: #1c2530; --ink: #e5eaf1; --muted: #9aa5b4; --line: #283342;
+  --accent: #84b2ee; --accent-ink: #0f141a; --accent-soft: #1c2c44;
+  --ok: #6cc596; --ok-soft: #173326; --warn: #e5a74a; --warn-soft: #362812; --bad: #f08379; --bad-soft: #3a1c1a; --base: #6f7c8f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.125rem; } h3 { font-size: 0.95rem; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Barra superior */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-direction: column; gap: 10px; padding-block: 12px 0; }
+.brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand .logo { width: 26px; height: 26px; flex: none; }
+.brand .name { font-weight: 600; }
+.brand .proc { color: var(--muted); font-size: 0.9rem; min-width: 0; }
+.brand .tag { margin-left: auto; font-size: 0.75rem; color: var(--warn); background: var(--warn-soft); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.steps { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0; list-style: none; }
+.steps::-webkit-scrollbar { display: none; }
+.steps a { display: flex; align-items: center; gap: 8px; padding: 10px 14px 12px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+.steps a .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); font-size: 0.75rem; }
+.steps a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.steps a[aria-current="page"] .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.steps a:hover { color: var(--ink); }
+
+main { padding-block: 24px 64px; }
+.view { display: flex; flex-direction: column; gap: 20px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.head p { color: var(--muted); max-width: 65ch; margin-top: 4px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; }
+.panel > h2 + p, .panel > h3 + p { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.panel-head p { color: var(--muted); font-size: 0.85rem; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Botones y controles */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--accent); padding-inline: 6px; }
+.seg { display: inline-flex; background: var(--sunken); border-radius: 8px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 500; font-size: 0.875rem; }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+label.f input, label.f select, .inp { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 0.9rem; color: var(--ink); width: 100%; min-width: 0; }
+.inp.sm { padding: 4px 6px; width: 72px; font-variant-numeric: tabular-nums; }
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 16px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.switch { position: relative; width: 34px; height: 20px; flex: none; appearance: none; background: var(--line); border-radius: 99px; cursor: pointer; transition: background .15s; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: transform .15s; box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(14px); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stepper button { border: 0; background: var(--sunken); width: 28px; height: 28px; cursor: pointer; font-size: 1rem; }
+.stepper span { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+
+/* Chips de estado */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); }
+.chip.warn { color: var(--warn); background: var(--warn-soft); }
+.chip.bad { color: var(--bad); background: var(--bad-soft); }
+.chip.info { color: var(--accent); background: var(--accent-soft); }
+.chip.plain::before { display: none; }
+
+/* Indicadores */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kpi .l { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.kpi .v { font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.2; }
+.kpi .v small { font-size: 0.9rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.kpi .s { font-size: 0.82rem; color: var(--muted); }
+.kpi.alert { border-color: var(--bad); }
+.kpi .cmp { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.kpi .from { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.delta { font-size: 0.78rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.delta.good { color: var(--ok); background: var(--ok-soft); }
+.delta.badd { color: var(--bad); background: var(--bad-soft); }
+.delta.same { color: var(--muted); background: var(--sunken); }
+
+/* Hallazgos */
+.findings { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.findings li { display: grid; grid-template-columns: 4px 1fr; gap: 12px; }
+.findings li::before { content: ""; border-radius: 2px; background: var(--line); }
+.findings li.bad::before { background: var(--bad); }
+.findings li.warn::before { background: var(--warn); }
+.findings li.ok::before { background: var(--ok); }
+
+/* Barra de tiempo */
+.tbar { display: flex; height: 36px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.tbar div { min-width: 2px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* Flujo por etapas */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--sunken); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stage > h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 2px 4px; }
+.fcard { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.fcard.hot { border-color: var(--bad); }
+.fcard .t { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; font-weight: 600; font-size: 0.9rem; }
+.fcard .row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); gap: 8px; }
+.fcard .row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter { height: 6px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; }
+
+/* Tablas */
+.tscroll { overflow-x: auto; margin-inline: -4px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th { text-align: left; font-weight: 600; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 600; border-top: 1px solid var(--line); }
+
+/* Gráficos */
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+
+/* Configuración: pestañas laterales */
+.cfg { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
+.cfg nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 120px); }
+.cfg nav button { text-align: left; border: 0; background: transparent; padding: 9px 12px; border-radius: 6px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.cfg nav button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
+@media (max-width: 860px) {
+  .cfg { grid-template-columns: minmax(0, 1fr); }
+  .cfg nav { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .cfg nav button { white-space: nowrap; }
+  .cfg nav button[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+}
+.phase { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.phase + .phase { margin-top: 8px; }
+.phase summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; list-style: none; }
+.phase summary::-webkit-details-marker { display: none; }
+.phase summary .meta { font-size: 0.82rem; color: var(--muted); }
+.phase summary .caret { color: var(--muted); transition: transform .15s; }
+.phase[open] summary .caret { transform: rotate(90deg); }
+.phase.off summary .nm { color: var(--muted); }
+.phase .body { padding: 4px 14px 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; padding-top: 14px; }
+.staff { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.staff .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px 4px 10px; font-size: 0.85rem; }
+@media (max-width: 560px) { .phase summary { grid-template-columns: auto minmax(0, 1fr) auto; } .phase summary .meta { display: none; } }
+.etapa-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; margin: 18px 0 8px; }
+.etapa-h:first-child { margin-top: 0; }
+
+.measure { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.measure:last-child { border-bottom: 0; }
+.measure .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+
+/* Datos */
+.drop { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--sunken); }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { display: none; }
+.cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.colspec { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 2px; }
+.colspec code { font-family: var(--mono); font-size: 0.82rem; color: var(--ink); font-weight: 500; }
+.notes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.notes li { display: flex; gap: 10px; align-items: flex-start; }
+
+/* Simulación */
+.simgrid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+.simgrid aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 120px); display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 980px) { .simgrid { grid-template-columns: minmax(0, 1fr); } .simgrid aside { position: static; } }
+.ctl { display: flex; flex-direction: column; gap: 10px; }
+.ctl h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ctl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.875rem; }
+.ctl-row .lbl { min-width: 0; }
+.ctl-row .lbl small { display: block; color: var(--muted); font-size: 0.78rem; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.queues { display: flex; flex-direction: column; gap: 8px; }
+.queues .q { display: grid; grid-template-columns: 170px minmax(0, 1fr) 60px; gap: 10px; align-items: center; font-size: 0.85rem; }
+@media (max-width: 560px) { .queues .q { grid-template-columns: 110px minmax(0, 1fr) 48px; } }
+.queues .q .bar { height: 14px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
+.queues .q .bar i { display: block; height: 100%; background: var(--accent); transition: width .12s linear; }
+.queues .q .bar i.hot { background: var(--bad); }
+.player { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.player input { flex: 1; min-width: 160px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 6px; font-size: 0.875rem; z-index: 20; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/><path d="M7 9h12M7 13h8M7 17h5" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="17" r="2.2" fill="var(--accent-ink)"/></svg>
+      <span class="name">Análisis de procedimientos</span>
+      <span class="proc" id="hdr-proc"></span>
+      <span class="tag">Maqueta · datos de ejemplo</span>
+    </div>
+    <ol class="steps" id="steps">
+      <li><a href="#procedimiento"><span class="n">1</span>Procedimiento</a></li>
+      <li><a href="#datos"><span class="n">2</span>Datos</a></li>
+      <li><a href="#diagnostico"><span class="n">3</span>Diagnóstico</a></li>
+      <li><a href="#simulacion"><span class="n">4</span>Simulación</a></li>
+    </ol>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-procedimiento" hidden></section>
+  <section class="view" id="v-datos" hidden></section>
+  <section class="view" id="v-diagnostico" hidden></section>
+  <section class="view" id="v-simulacion" hidden></section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ============ Datos de ejemplo (ficticios) ============
+const JORNADA_MIN = 420;          // 7 h de trabajo efectivo al día
+const DIAS = 252;                 // días hábiles al año
+const DIAS_MES = 21;
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const ETAPAS = ['Iniciación', 'Instrucción', 'Finalización'];
+
+const S = {
+  proc: { nombre: 'Concesión de ayudas al alquiler para jóvenes', organo: 'Dirección General de Vivienda', sia: '2045871',
+    plazo: 3, unidadPlazo: 'meses', computo: 'solicitud', silencio: 'desestimatorio', suspSubs: false, recursos: true, pctRecurso: 8 },
+  demanda: { anual: 4900, perfil: [0.6, 0.8, 1.6, 1.7, 1.1, 0.9, 0.6, 0.5, 1.0, 1.1, 1.0, 0.9] },
+  grupos: [
+    { id: 'AC', nombre: 'Alto cargo / órgano directivo', coste: 75000 },
+    { id: 'A1', nombre: 'Subgrupo A1 · técnico superior', coste: 52000 },
+    { id: 'A2', nombre: 'Subgrupo A2 · técnico de gestión', coste: 43000 },
+    { id: 'C1', nombre: 'Subgrupo C1 · administrativo', coste: 35000 },
+    { id: 'C2', nombre: 'Subgrupo C2 · auxiliar administrativo', coste: 30000 },
+  ],
+  horasAnuales: 1540,
+  fases: [
+    { id: 'registro', nombre: 'Registro de solicitudes', etapa: 'Iniciación', base: 'Arts. 16 y 66 LPAC', activa: true, min: 6, personal: [{ g: 'C2', n: 2 }], ded: 50, espera: 0 },
+    { id: 'revision', nombre: 'Revisión y admisión', etapa: 'Iniciación', base: 'Art. 68 LPAC', activa: true, min: 20, personal: [{ g: 'C1', n: 3 }], ded: 60, espera: 0, subs: 30, esperaSubs: 10 },
+    { id: 'informes', nombre: 'Petición de informes', etapa: 'Instrucción', base: 'Arts. 79 y 80 LPAC', activa: true, min: 8, personal: [{ g: 'A2', n: 1 }], ded: 50, espera: 15 },
+    { id: 'valoracion', nombre: 'Valoración técnica', etapa: 'Instrucción', base: 'Art. 75 LPAC', activa: true, min: 55, personal: [{ g: 'A1', n: 1 }, { g: 'A2', n: 2 }], ded: 75, espera: 0, ini: 180 },
+    { id: 'audiencia', nombre: 'Trámite de audiencia', etapa: 'Instrucción', base: 'Art. 82 LPAC', activa: false, min: 15, personal: [{ g: 'A2', n: 1 }], ded: 30, espera: 10 },
+    { id: 'comision', nombre: 'Comisión de valoración', etapa: 'Instrucción', base: 'Arts. 15 a 18 LRJSP', activa: true, min: 4, personal: [{ g: 'A1', n: 3 }], ded: 10, espera: 7 },
+    { id: 'propuesta', nombre: 'Propuesta de resolución', etapa: 'Finalización', base: 'Art. 88 LPAC', activa: true, min: 20, personal: [{ g: 'A1', n: 1 }, { g: 'A2', n: 1 }], ded: 60, espera: 0 },
+    { id: 'fiscal', nombre: 'Fiscalización previa', etapa: 'Finalización', base: 'Control interno del gasto', activa: false, min: 15, personal: [{ g: 'A1', n: 1 }], ded: 30, espera: 5 },
+    { id: 'firma', nombre: 'Firma de la resolución', etapa: 'Finalización', base: 'Arts. 21 y 88 LPAC', activa: true, min: 3, personal: [{ g: 'AC', n: 1 }], ded: 20, espera: 0 },
+    { id: 'notificacion', nombre: 'Notificación', etapa: 'Finalización', base: 'Arts. 40 a 43 LPAC', activa: true, min: 5, personal: [{ g: 'C2', n: 2 }], ded: 40, espera: 5 },
+  ],
+  // Medidas configurables: param = min (minutos por expediente) | subs (% de subsanación) | espera (días de espera)
+  medidas: [
+    { id: 'rpaReg', tipo: 'auto', nombre: 'RPA de registro', fase: 'registro', param: 'min', modo: 'valor', v: 2, inv: 18000, mant: 3000, carga: 0 },
+    { id: 'valid', tipo: 'auto', nombre: 'Validación automática de documentación', fase: 'revision', param: 'subs', modo: 'valor', v: 15, inv: 25000, mant: 4000, carga: 0 },
+    { id: 'infElec', tipo: 'auto', nombre: 'Petición electrónica de informes', fase: 'informes', param: 'espera', modo: 'valor', v: 4, inv: 15000, mant: 2500, carga: 0 },
+    { id: 'ia', tipo: 'auto', nombre: 'Asistente IA para la valoración', fase: 'valoracion', param: 'min', modo: 'valor', v: 40, inv: 60000, mant: 12000, carga: 0 },
+    { id: 'borr', tipo: 'auto', nombre: 'Borradores automáticos de propuesta', fase: 'propuesta', param: 'min', modo: 'pct', v: 60, inv: 20000, mant: 3000, carga: 0 },
+    { id: 'notif', tipo: 'auto', nombre: 'Notificación automatizada', fase: 'notificacion', param: 'min', modo: 'valor', v: 1, inv: 12000, mant: 2000, carga: 0 },
+    { id: 'sArt28', tipo: 'simp', nombre: 'No exigir documentos que ya obran en la Administración', fase: 'revision', param: 'subs', modo: 'pct', v: 25, inv: 30000, mant: 5000, carga: 16 },
+    { id: 'sAyuda', tipo: 'simp', nombre: 'Ayuda guiada a la cumplimentación', fase: 'revision', param: 'subs', modo: 'pct', v: 30, inv: 20000, mant: 3000, carga: 30 },
+  ],
+  // Método de Costes Estándar (tabla A del Manual de simplificación): coste unitario de cada carga
+  cargasTipos: [
+    { n: 1, l: 'Solicitud presencial', cu: 80 }, { n: 2, l: 'Solicitud electrónica', cu: 5 },
+    { n: 4, l: 'Presentación convencional de documentos', cu: 5 }, { n: 7, l: 'Presentación electrónica de documentos', cu: 4 },
+    { n: 8, l: 'Aportación de datos', cu: 2 }, { n: 10, l: 'Presentación de un informe o memoria', cu: 500 },
+  ],
+  cargas: [
+    { doc: 'Solicitud electrónica', fase: 'registro', tipo: 2, q: 0.7 },
+    { doc: 'Solicitud presencial', fase: 'registro', tipo: 1, q: 0.3 },
+    { doc: 'Contrato de arrendamiento', fase: 'registro', tipo: 7, q: 1 },
+    { doc: 'Certificados AEAT y TGSS', fase: 'registro', tipo: 7, q: 2 },
+    { doc: 'Datos de la cuenta bancaria', fase: 'registro', tipo: 8, q: 1 },
+  ],
+  reglas: [
+    { fase: 'informes', cond: 'Informe desfavorable de los servicios sociales', pct: 5, accion: 'Terminar: archivo', on: true },
+    { fase: 'valoracion', cond: 'Falta acreditar la residencia habitual', pct: 8, accion: 'Volver a Revisión y admisión', on: true },
+  ],
+};
+
+// ============ Utilidades ============
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 0) => (v == null || !isFinite(v)) ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = v => fmt(v) + ' €';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const grupo = id => S.grupos.find(g => g.id === id);
+const plazoDias = () => S.proc.unidadPlazo === 'meses' ? S.proc.plazo * DIAS_MES : S.proc.unidadPlazo === 'naturales' ? Math.round(S.proc.plazo * DIAS / 365) : S.proc.plazo;
+const personas = f => f.personal.reduce((a, p) => a + p.n, 0);
+const staffTxt = f => f.personal.map(p => `${p.n}×${p.g}`).join(' · ');
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2600); }
+
+// ============ Modelo de cálculo (simplificado para la maqueta) ============
+// Flujo diario por fases: cada fase tramita hasta su capacidad y el resto queda en cola.
+function preparar(esc) {
+  const fases = clone(S.fases.filter(f => f.activa));
+  for (const f of fases) {
+    const d = (esc?.staff?.[f.id]) || 0;
+    if (d) { const p = f.personal[f.personal.length - 1]; p.n = Math.max(0, p.n + d); }
+  }
+  for (const m of S.medidas) {
+    if (!esc?.medidas?.has(m.id)) continue;
+    const f = fases.find(x => x.id === m.fase); if (!f) continue;
+    const k = m.param === 'min' ? 'min' : m.param === 'subs' ? 'subs' : 'espera';
+    const cur = f[k] || 0;
+    f[k] = m.modo === 'pct' ? cur * (1 - m.v / 100) : Math.min(cur, m.v);
+  }
+  for (const f of fases) {
+    f.minEf = f.min * (1 + (f.subs || 0) / 100);               // las subsanaciones se revisan dos veces
+    f.cap = personas(f) * (f.ded / 100) * JORNADA_MIN / f.minEf; // expedientes al día
+    f.fija = (f.espera || 0) + ((f.subs || 0) / 100) * (f.esperaSubs || 0) + 0.5;
+    f.costeHora = f.personal.reduce((a, p) => a + p.n * grupo(p.g).coste, 0) / Math.max(1, personas(f)) / S.horasAnuales;
+    f.costeAnual = f.personal.reduce((a, p) => a + p.n * grupo(p.g).coste, 0) * f.ded / 100;
+  }
+  return fases;
+}
+
+function simular(esc = {}) {
+  const fases = preparar(esc);
+  const lam = S.demanda.anual * (1 + (esc.dem || 0) / 100) / DIAS;
+  const pm = S.demanda.perfil.reduce((a, b) => a + b, 0) / 12;
+  const q = fases.map(f => f.ini || 0);
+  const flujo = fases.map(() => 0), colaPond = fases.map(() => 0);
+  const dias = [];
+  let sumA = 0, sumT = 0, enPlazo = 0, resueltos = 0;
+  const P = plazoDias();
+  for (let d = 0; d < DIAS; d++) {
+    const a = lam * S.demanda.perfil[Math.min(11, Math.floor(d / DIAS_MES))] / pm;
+    let est = 0;
+    fases.forEach((f, i) => { est += q[i] / Math.max(f.cap, 1e-6) + f.fija; colaPond[i] += a * q[i] / Math.max(f.cap, 1e-6); });
+    let entra = a;
+    fases.forEach((f, i) => { q[i] += entra; flujo[i] += entra; const sale = Math.min(q[i], f.cap); q[i] -= sale; entra = sale; });
+    resueltos += entra; sumA += a; sumT += a * est; if (est <= P) enPlazo += a;
+    dias.push({ a, r: entra, pend: q.reduce((x, y) => x + y, 0), est, q: q.slice() });
+  }
+  fases.forEach((f, i) => {
+    f.carga = flujo[i] / DIAS;
+    f.util = f.carga / f.cap;
+    f.colaMedia = colaPond[i] / sumA;
+    f.horas = Math.min(flujo[i], f.cap * DIAS) * f.minEf / 60;
+  });
+  const costeAnual = fases.reduce((a, f) => a + f.costeAnual, 0);
+  const cuello = fases.reduce((m, f) => (f.util > (m?.util || 0) ? f : m), null);
+  return { fases, dias, P,
+    kpi: { tMedio: sumT / sumA, pctPlazo: enPlazo / sumA * 100, pendFin: dias[DIAS - 1].pend, entradas: sumA, resueltos,
+      costeExp: costeAnual / Math.max(resueltos, 1), costeAnual, cuello } };
+}
+
+function estado(u) { return u > 1 ? ['bad', 'Saturada'] : u > 0.85 ? ['warn', 'Ajustada'] : ['ok', 'Holgada']; }
+
+// ============ Gráficos SVG ============
+function lineChart({ series, yMax, ref, height = 230, yLabel = '' }) {
+  const W = 640, H = height, L = 40, R = 12, T = 14, B = 26;
+  const n = series[0].data.length;
+  const x = i => L + (W - L - R) * i / (n - 1);
+  const y = v => T + (H - T - B) * (1 - v / yMax);
+  const step = yMax > 200 ? 100 : yMax > 80 ? 20 : yMax > 40 ? 10 : 5;
+  let g = '';
+  for (let v = 0; v <= yMax; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  MESES.forEach((m, i) => g += `<text x="${x(i * DIAS_MES + 10)}" y="${H - 6}" text-anchor="middle">${m}</text>`);
+  if (ref) g += `<line x1="${L}" x2="${W - R}" y1="${y(ref.v)}" y2="${y(ref.v)}" stroke="var(--bad)" stroke-dasharray="4 4" stroke-width="1.2"/><text x="${W - R}" y="${y(ref.v) - 6}" text-anchor="end" style="fill:var(--bad)">${esc(ref.label)}</text>`;
+  for (const s of series) {
+    const pts = s.data.map((v, i) => `${x(i).toFixed(1)},${y(Math.min(v, yMax)).toFixed(1)}`).join(' ');
+    if (s.area) g += `<polygon points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}" fill="${s.color}" opacity="0.1"/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
+    const last = s.data[n - 1];
+    g += `<circle cx="${x(n - 1)}" cy="${y(Math.min(last, yMax))}" r="3.5" fill="${s.color}"/>`;
+  }
+  if (yLabel) g += `<text x="${L}" y="${T - 2}" text-anchor="start">${esc(yLabel)}</text>`;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg></div>`;
+}
+
+function barsChart(groups, yMax) {
+  const W = 640, H = 220, L = 40, R = 12, T = 14, B = 26;
+  const bw = (W - L - R) / 12;
+  const y = v => T + (H - T - B) * (1 - v / yMax);
+  const step = yMax > 600 ? 200 : 100;
+  let g = '';
+  for (let v = 0; v <= yMax; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  groups.forEach((gr, i) => {
+    const x0 = L + i * bw + bw * 0.15, w = bw * 0.33;
+    g += `<rect x="${x0}" y="${y(gr.a)}" width="${w}" height="${y(0) - y(gr.a)}" rx="2" fill="var(--base)"/>`;
+    g += `<rect x="${x0 + w + 2}" y="${y(gr.r)}" width="${w}" height="${y(0) - y(gr.r)}" rx="2" fill="var(--accent)"/>`;
+    g += `<text x="${L + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${MESES[i]}</text>`;
+  });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg></div>`;
+}
+
+// ============ Vista 1 · Procedimiento ============
+let cfgTab = 'general';
+function renderProc() {
+  const tabs = [['general', 'Datos generales'], ['fases', 'Fases'], ['personal', 'Personal y costes'], ['reglas', 'Reglas entre fases'], ['cargas', 'Cargas administrativas'], ['medidas', 'Medidas']];
+  $('v-procedimiento').innerHTML = `
+    <div class="head"><div><h1>Procedimiento</h1><p>Describe cómo se tramita: plazos, fases, personal y medidas posibles. Todo lo que configures aquí alimenta el diagnóstico y la simulación.</p></div></div>
+    <div class="cfg">
+      <nav role="tablist" aria-label="Apartados de la configuración">${tabs.map(([k, l]) => `<button role="tab" data-cfg="${k}" aria-selected="${k === cfgTab}">${l}</button>`).join('')}</nav>
+      <div class="panel" id="cfg-body">${cfgBody()}</div>
+    </div>`;
+}
+function cfgBody() {
+  const p = S.proc;
+  if (cfgTab === 'general') return `
+    <div class="panel-head"><div><h2>Datos generales</h2><p>Identificación del procedimiento y régimen de plazos.</p></div></div>
+    <div class="form">
+      <label class="f" style="grid-column:1/-1">Nombre del procedimiento<input id="p-nombre" data-p="nombre" value="${esc(p.nombre)}"></label>
+      <label class="f">Órgano competente<input id="p-organo" data-p="organo" value="${esc(p.organo)}"></label>
+      <label class="f">Código SIA<input id="p-sia" data-p="sia" value="${esc(p.sia)}" inputmode="numeric"></label>
+      <label class="f">Plazo máximo para resolver y notificar<input id="p-plazo" data-p="plazo" type="number" min="1" value="${p.plazo}"></label>
+      <label class="f">Unidad del plazo<select id="p-unidad" data-p="unidadPlazo">${[['meses', 'Meses'], ['habiles', 'Días hábiles'], ['naturales', 'Días naturales']].map(([v, l]) => `<option value="${v}" ${p.unidadPlazo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">El plazo se computa desde<select id="p-computo" data-p="computo"><option value="solicitud" ${p.computo === 'solicitud' ? 'selected' : ''}>La entrada de la solicitud</option><option value="oficio" ${p.computo === 'oficio' ? 'selected' : ''}>El acuerdo de inicio (de oficio)</option></select></label>
+      <label class="f">Sentido del silencio<select id="p-silencio" data-p="silencio"><option value="desestimatorio" ${p.silencio === 'desestimatorio' ? 'selected' : ''}>Desestimatorio</option><option value="estimatorio" ${p.silencio === 'estimatorio' ? 'selected' : ''}>Estimatorio</option></select></label>
+      <label class="f">Solicitudes al año<input id="p-demanda" data-d="anual" type="number" min="0" value="${S.demanda.anual}"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+      <label class="check"><input type="checkbox" class="switch" id="p-susp" data-p="suspSubs" ${p.suspSubs ? 'checked' : ''}> Suspender el plazo durante la subsanación <span class="mono">art. 22.1.a LPAC</span></label>
+      <label class="check"><input type="checkbox" class="switch" id="p-rec" data-p="recursos" ${p.recursos ? 'checked' : ''}> Incluir la resolución de recursos <span class="mono">arts. 112 a 124 LPAC</span></label>
+    </div>
+    <p class="small muted" style="margin-top:14px">Plazo equivalente: <b class="num">${plazoDias()}</b> días hábiles.</p>`;
+  if (cfgTab === 'fases') {
+    let h = `<div class="panel-head"><div><h2>Fases</h2><p>Activa las fases que tiene el procedimiento y ajusta el tiempo de trabajo, el personal y las esperas.</p></div><button class="btn" data-act="addFase">+ Añadir fase</button></div>`;
+    for (const et of ETAPAS) {
+      h += `<div class="etapa-h">${et}</div>`;
+      for (const f of S.fases.filter(x => x.etapa === et)) {
+        h += `<details class="phase ${f.activa ? '' : 'off'}">
+          <summary><input type="checkbox" class="switch" id="fa-${f.id}" data-fase="${f.id}" data-k="activa" ${f.activa ? 'checked' : ''} aria-label="Fase activa">
+            <span class="nm" style="min-width:0"><b style="font-weight:600">${esc(f.nombre)}</b><br><span class="mono">${esc(f.base)}</span></span>
+            <span class="meta num">${f.min} min · ${staffTxt(f)}${f.espera ? ` · espera ${f.espera} d` : ''}</span>
+            <span class="caret" aria-hidden="true">›</span></summary>
+          <div class="body">
+            <div class="form">
+              <label class="f">Minutos de trabajo por expediente<input type="number" min="0" id="fm-${f.id}" data-fase="${f.id}" data-k="min" value="${f.min}"></label>
+              <label class="f">Dedicación al procedimiento (%)<input type="number" min="0" max="100" id="fd-${f.id}" data-fase="${f.id}" data-k="ded" value="${f.ded}"></label>
+              <label class="f">Espera externa (días hábiles)<input type="number" min="0" id="fe-${f.id}" data-fase="${f.id}" data-k="espera" value="${f.espera || 0}"></label>
+              ${f.subs != null ? `<label class="f">Solicitudes que requieren subsanar (%)<input type="number" min="0" max="100" id="fs-${f.id}" data-fase="${f.id}" data-k="subs" value="${f.subs}"></label>
+              <label class="f">Plazo de subsanación (días)<input type="number" min="0" id="fz-${f.id}" data-fase="${f.id}" data-k="esperaSubs" value="${f.esperaSubs}"></label>` : ''}
+            </div>
+            <div><div class="small muted" style="margin-bottom:6px;font-weight:500">Personal asignado</div>
+              <div class="staff">${f.personal.map((p, i) => `<span class="pill">${p.g}<span class="stepper"><button data-staff="${f.id}" data-i="${i}" data-d="-1" aria-label="Quitar">−</button><span>${p.n}</span><button data-staff="${f.id}" data-i="${i}" data-d="1" aria-label="Añadir">+</button></span></span>`).join('')}
+              <button class="btn ghost small" data-act="addGrupo" data-fase="${f.id}">+ Otro subgrupo</button></div></div>
+          </div></details>`;
+      }
+    }
+    return h;
+  }
+  if (cfgTab === 'personal') {
+    const sim = simular();
+    return `<div class="panel-head"><div><h2>Personal y costes</h2><p>Coste anual por persona de cada grupo. El coste por hora divide entre ${fmt(S.horasAnuales)} horas efectivas al año.</p></div></div>
+    <div class="tscroll"><table><thead><tr><th>Grupo</th><th class="r">Coste anual</th><th class="r">Coste por hora</th></tr></thead><tbody>
+      ${S.grupos.map((g, i) => `<tr><td><b style="font-weight:600">${g.id}</b> <span class="muted">${esc(g.nombre.split('·').pop())}</span></td><td class="r"><input class="inp sm" style="width:96px" type="number" id="g-${g.id}" data-grupo="${i}" value="${g.coste}"> €</td><td class="r">${fmt(g.coste / S.horasAnuales, 2)} €</td></tr>`).join('')}
+    </tbody></table></div>
+    <h3 style="margin:22px 0 8px">Coste imputado al procedimiento</h3>
+    <div class="tscroll"><table><thead><tr><th>Fase</th><th>Personal</th><th class="r">Dedicación</th><th class="r">Coste anual</th></tr></thead><tbody>
+      ${sim.fases.map(f => `<tr><td>${esc(f.nombre)}</td><td class="num">${staffTxt(f)}</td><td class="r">${f.ded} %</td><td class="r">${eur(f.costeAnual)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="3">Total</td><td class="r">${eur(sim.kpi.costeAnual)}</td></tr></tfoot></table></div>`;
+  }
+  if (cfgTab === 'reglas') return `<div class="panel-head"><div><h2>Reglas entre fases</h2><p>Qué ocurre con una parte de los expedientes al terminar una fase.</p></div><button class="btn" data-act="todo">+ Añadir regla</button></div>
+    <div class="tscroll"><table><thead><tr><th></th><th>Al terminar</th><th>Si ocurre</th><th class="r">% de casos</th><th>Entonces</th></tr></thead><tbody>
+    ${S.reglas.map((r, i) => `<tr><td><input type="checkbox" class="switch" id="rg-${i}" ${r.on ? 'checked' : ''} aria-label="Regla activa"></td><td>${esc(S.fases.find(f => f.id === r.fase).nombre)}</td><td>${esc(r.cond)}</td><td class="r">${r.pct} %</td><td>${esc(r.accion)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  if (cfgTab === 'cargas') {
+    let tot = 0;
+    const rows = S.cargas.map((c, i) => { const t = S.cargasTipos.find(x => x.n === c.tipo); const v = t.cu * c.q; tot += v;
+      return `<tr><td>${esc(c.doc)}</td><td><select class="inp" id="cg-${i}" data-carga="${i}" style="width:auto">${S.cargasTipos.map(x => `<option value="${x.n}" ${x.n === c.tipo ? 'selected' : ''}>${x.n}. ${esc(x.l)}</option>`).join('')}</select></td><td class="r">${fmt(c.q, 1)}</td><td class="r">${eur(t.cu)}</td><td class="r">${fmt(v, 2)} €</td></tr>`; }).join('');
+    return `<div class="panel-head"><div><h2>Cargas administrativas</h2><p>Coste para quien solicita, según el Método de Costes Estándar del Manual de simplificación administrativa.</p></div><button class="btn" data-act="todo">+ Añadir documento</button></div>
+    <div class="tscroll"><table><thead><tr><th>Documento u obligación</th><th>Tipo de carga (tabla A)</th><th class="r">Cantidad media</th><th class="r">Coste unitario</th><th class="r">Por expediente</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="4">Total por expediente · al año (${fmt(S.demanda.anual)} solicitudes): ${eur(tot * S.demanda.anual)}</td><td class="r">${fmt(tot, 2)} €</td></tr></tfoot></table></div>`;
+  }
+  if (cfgTab === 'medidas') {
+    const fOpts = sel => S.fases.map(f => `<option value="${f.id}" ${f.id === sel ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('');
+    return `<div class="panel-head"><div><h2>Medidas</h2><p>Catálogo de medidas de automatización y de simplificación que podrás probar en la simulación. Define a qué fase afectan, cómo y cuánto cuestan.</p></div><button class="btn" data-act="addMedida">+ Añadir medida</button></div>
+    ${S.medidas.map((m, i) => `<div class="measure">
+      <span class="chip ${m.tipo === 'auto' ? 'info' : 'ok'} plain">${m.tipo === 'auto' ? 'Automatización' : 'Simplificación'}</span>
+      <div style="min-width:0"><input class="inp" id="mn-${i}" data-med="${i}" data-k="nombre" value="${esc(m.nombre)}" style="font-weight:600">
+        <div class="fields">
+          <label class="f">Tipo<select id="mt-${i}" data-med="${i}" data-k="tipo"><option value="auto" ${m.tipo === 'auto' ? 'selected' : ''}>Automatización</option><option value="simp" ${m.tipo === 'simp' ? 'selected' : ''}>Simplificación</option></select></label>
+          <label class="f">Fase<select id="mf-${i}" data-med="${i}" data-k="fase">${fOpts(m.fase)}</select></label>
+          <label class="f">Efecto sobre<select id="mp-${i}" data-med="${i}" data-k="param"><option value="min" ${m.param === 'min' ? 'selected' : ''}>Minutos de trabajo</option><option value="subs" ${m.param === 'subs' ? 'selected' : ''}>% de subsanación</option><option value="espera" ${m.param === 'espera' ? 'selected' : ''}>Días de espera</option></select></label>
+          <label class="f">Cómo<select id="mm-${i}" data-med="${i}" data-k="modo"><option value="pct" ${m.modo === 'pct' ? 'selected' : ''}>Reduce un %</option><option value="valor" ${m.modo === 'valor' ? 'selected' : ''}>Nuevo valor</option></select></label>
+          <label class="f">Valor<input type="number" id="mv-${i}" data-med="${i}" data-k="v" value="${m.v}"></label>
+          <label class="f">Inversión (€)<input type="number" id="mi-${i}" data-med="${i}" data-k="inv" value="${m.inv}"></label>
+          <label class="f">Mantenimiento anual (€)<input type="number" id="mk-${i}" data-med="${i}" data-k="mant" value="${m.mant}"></label>
+          <label class="f">Menos cargas por expediente (€)<input type="number" id="mc-${i}" data-med="${i}" data-k="carga" value="${m.carga}"></label>
+        </div></div></div>`).join('')}`;
+  }
+}
+
+// ============ Vista 2 · Datos ============
+let datosTab = 'fichero', ficheroCargado = true, ficheroNombre = 'expedientes_2025.csv', ficheroFilas = null;
+const EJEMPLO = [
+  ['AY-2025-000412', 'Registro', '13/01/2025', '13/01/2025', ''],
+  ['AY-2025-000412', 'Revisión y admisión', '14/01/2025', '05/02/2025', 'Subsanada'],
+  ['AY-2025-000412', 'Petición de informes', '06/02/2025', '27/02/2025', ''],
+  ['AY-2025-000412', 'Valoración técnica', '28/02/2025', '11/04/2025', ''],
+  ['AY-2025-000412', 'Comisión', '14/04/2025', '22/04/2025', ''],
+  ['AY-2025-000413', 'Registro', '13/01/2025', '13/01/2025', ''],
+];
+function renderDatos() {
+  const sim = simular();
+  const tabs = [['fichero', 'Importar fichero'], ['manual', 'Introducir expedientes'], ['agregado', 'Datos agregados']];
+  let body = '';
+  if (datosTab === 'fichero') {
+    const filas = ficheroFilas || EJEMPLO;
+    body = `
+    <div class="grid2">
+      <div class="panel">
+        <h2>Fichero de expedientes</h2><p>CSV o Excel con una fila por expediente y fase. Sirve la exportación de cualquier gestor de expedientes.</p>
+        <label class="drop" id="drop" style="margin-top:14px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+          <span><b style="font-weight:600">Arrastra aquí el fichero</b> o pulsa para elegirlo</span>
+          <span class="small muted">.csv, .xlsx · hasta 50 MB</span>
+          <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls">
+        </label>
+        ${ficheroCargado ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap"><span class="small"><b style="font-weight:600">${esc(ficheroNombre)}</b> <span class="muted">· ${ficheroFilas ? fmt(ficheroFilas.length) + ' filas leídas' : '31.204 filas · 4.870 expedientes'}</span></span><span class="chip ok">Importado</span></div>` : ''}
+      </div>
+      <div class="panel">
+        <h2>Columnas de la plantilla</h2><p>Si tu fichero usa otros nombres, indica a qué columna corresponde cada campo.</p>
+        <div class="cols" style="margin-top:14px">
+          ${[['expediente', 'Número o referencia', 'Obligatoria'], ['fase', 'Nombre de la fase o trámite', 'Obligatoria'], ['fecha_entrada', 'Fecha en que entra en la fase', 'Obligatoria'], ['fecha_salida', 'Fecha en que sale (vacía si sigue)', 'Obligatoria'], ['resultado', 'Concedida, denegada, subsanada…', 'Opcional'], ['tramitador', 'Unidad o persona', 'Opcional']]
+            .map(([c, d, o]) => `<div class="colspec"><code>${c}</code><span class="muted">${d}</span><span class="small" style="color:${o === 'Obligatoria' ? 'var(--ink)' : 'var(--muted)'}">${o}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Vista previa</h2><p>Primeras filas tal como se han interpretado.</p></div></div>
+      <div class="tscroll"><table><thead><tr><th>expediente</th><th>fase</th><th>fecha_entrada</th><th>fecha_salida</th><th>resultado</th></tr></thead><tbody>
+        ${filas.slice(0, 6).map(r => `<tr>${[0, 1, 2, 3, 4].map(i => `<td class="${i ? '' : 'mono'}">${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Revisión de la importación</h2><p>Avisos que no impiden continuar.</p>
+        <ul class="notes" style="margin-top:14px">
+          <li><span class="chip ok">Correcto</span><span>4.870 expedientes con fechas válidas entre enero y diciembre de 2025.</span></li>
+          <li><span class="chip warn">Aviso</span><span>${fmt(sim.kpi.pendFin)} expedientes sin fecha de salida en la última fase: se tratan como pendientes.</span></li>
+          <li><span class="chip warn">Aviso</span><span>La fase «Comisión» del fichero se ha asociado a <b style="font-weight:600">Comisión de valoración</b>. <button class="btn ghost small" data-act="todo">Cambiar</button></span></li>
+          <li><span class="chip bad">Revisar</span><span>9 filas con la fecha de salida anterior a la de entrada. No se han tenido en cuenta.</span></li>
+        </ul></div>
+      <div class="panel"><div class="panel-head"><div><h2>Lo que dicen los datos</h2><p>Valores estimados a partir del fichero para ajustar el modelo.</p></div><button class="btn primary" data-act="aplicar">Aplicar al modelo</button></div>
+        <div class="tscroll"><table><tbody>
+          <tr><td>Solicitudes al año</td><td class="r">${fmt(S.demanda.anual)}</td></tr>
+          <tr><td>Meses de más entrada</td><td class="r">marzo y abril</td></tr>
+          <tr><td>Solicitudes que requieren subsanar</td><td class="r">30 %</td></tr>
+          <tr><td>Duración media de la valoración técnica</td><td class="r">${fmt(sim.fases.find(f => f.id === 'valoracion').colaMedia + 0.5, 1)} días</td></tr>
+          <tr><td>Resoluciones favorables</td><td class="r">78 %</td></tr>
+          <tr><td>Pendientes a 31 de diciembre</td><td class="r">${fmt(sim.kpi.pendFin)}</td></tr>
+        </tbody></table></div></div>
+    </div>`;
+  } else if (datosTab === 'manual') {
+    body = `<div class="panel"><div class="panel-head"><div><h2>Expedientes</h2><p>Para muestras pequeñas o para completar un fichero. Una fila por expediente y fase.</p></div><button class="btn" data-act="addFila">+ Añadir fila</button></div>
+      <div class="tscroll"><table id="tman"><thead><tr><th>Expediente</th><th>Fase</th><th>Entrada</th><th>Salida</th><th>Resultado</th></tr></thead><tbody>
+      ${EJEMPLO.map((r, i) => `<tr><td><input class="inp" id="me-${i}" value="${r[0]}"></td><td><select class="inp" id="mf2-${i}">${S.fases.map(f => `<option ${f.nombre.startsWith(r[1].slice(0, 6)) ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}</select></td><td><input class="inp" type="date" id="mi2-${i}" value="${r[2].split('/').reverse().join('-')}"></td><td><input class="inp" type="date" id="mo2-${i}" value="${r[3].split('/').reverse().join('-')}"></td><td><input class="inp" id="mr2-${i}" value="${r[4]}"></td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  } else {
+    const pm = S.demanda.perfil.reduce((a, b) => a + b, 0) / 12;
+    body = `<div class="grid2">
+      <div class="panel"><h2>Solicitudes por mes</h2><p>Si no dispones del detalle de cada expediente, basta con el volumen mensual.</p>
+        <div class="form" style="grid-template-columns:repeat(auto-fill,minmax(90px,1fr));margin-top:14px">
+          ${MESES.map((m, i) => `<label class="f">${m}<input type="number" id="ag-${i}" data-mes="${i}" value="${Math.round(S.demanda.anual / 12 * S.demanda.perfil[i] / pm)}"></label>`).join('')}
+        </div></div>
+      <div class="panel"><h2>Duración habitual de cada fase</h2><p>Días hábiles que suele tardar un expediente en cada fase, incluida la espera.</p>
+        <div class="tscroll" style="margin-top:10px"><table><tbody>
+          ${sim.fases.map(f => `<tr><td>${esc(f.nombre)}</td><td class="r"><input class="inp sm" type="number" id="ad-${f.id}" value="${Math.round(f.colaMedia + f.fija)}"> días</td></tr>`).join('')}
+        </tbody></table></div></div></div>`;
+  }
+  $('v-datos').innerHTML = `
+    <div class="head"><div><h1>Datos</h1><p>Carga lo que ha ocurrido de verdad con los expedientes. Con estos datos la aplicación calcula el diagnóstico y ajusta el escenario de partida de la simulación.</p></div>
+      <div class="seg" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" aria-selected="${k === datosTab}">${l}</button>`).join('')}</div></div>
+    ${body}`;
+}
+
+// ============ Vista 3 · Diagnóstico ============
+const COLORES_ETAPA = { 'Iniciación': '--base', 'Instrucción': '--accent', 'Finalización': '--ok' };
+function renderDiag() {
+  const sim = simular(), k = sim.kpi, P = sim.P;
+  const tiempos = sim.fases.map(f => ({ f, t: f.colaMedia + f.fija }));
+  const tot = tiempos.reduce((a, x) => a + x.t, 0);
+  const c = k.cuello, [cs, cl] = estado(c.util);
+  const pctCuello = (c.colaMedia / tiempos.reduce((a, x) => a + x.f.colaMedia, 0)) * 100;
+  const esperasExt = tiempos.filter(x => x.f.espera).sort((a, b) => b.f.espera - a.f.espera);
+  const meses = MESES.map((_, i) => { const ds = sim.dias.slice(i * DIAS_MES, (i + 1) * DIAS_MES); return { a: ds.reduce((s, d) => s + d.a, 0), r: ds.reduce((s, d) => s + d.r, 0) }; });
+  const yMaxB = Math.ceil(Math.max(...meses.map(m => Math.max(m.a, m.r))) / 200) * 200;
+  const yMaxT = Math.ceil(Math.max(P * 1.25, ...sim.dias.map(d => d.est)) / 20) * 20;
+  const mesFuera = sim.dias.findIndex(d => d.est > P);
+  $('v-diagnostico').innerHTML = `
+    <div class="head"><div><h1>Diagnóstico</h1><p>Cómo funciona hoy el procedimiento, a partir de los expedientes de 2025.</p></div>
+      <span class="small muted">Plazo: ${S.proc.plazo} ${S.proc.unidadPlazo === 'meses' ? 'meses' : 'días'} · ${P} días hábiles</span></div>
+    <div class="kpis">
+      <div class="kpi ${k.tMedio > P ? 'alert' : ''}"><span class="l">Tiempo medio de resolución</span><span class="v">${fmt(k.tMedio)} <small>días hábiles</small></span><span class="s">${k.tMedio > P ? 'Por encima' : 'Por debajo'} del plazo de ${P} días</span></div>
+      <div class="kpi ${k.pctPlazo < 80 ? 'alert' : ''}"><span class="l">Resueltos en plazo</span><span class="v">${fmt(k.pctPlazo)} <small>%</small></span><span class="s">${fmt(k.entradas * (100 - k.pctPlazo) / 100)} expedientes fuera de plazo</span></div>
+      <div class="kpi"><span class="l">Pendientes</span><span class="v">${fmt(k.pendFin)}</span><span class="s">a 31 de diciembre</span></div>
+      <div class="kpi"><span class="l">Coste por expediente</span><span class="v">${fmt(k.costeExp, 2)} <small>€</small></span><span class="s">personal: ${eur(k.costeAnual)} al año</span></div>
+    </div>
+    <div class="panel">
+      <h2>Principales hallazgos</h2>
+      <ul class="findings" style="margin-top:14px">
+        <li class="${cs}"><div><b style="font-weight:600">${esc(c.nombre)}</b> es el cuello de botella. Recibe ${fmt(c.carga, 1)} expedientes al día y puede tramitar ${fmt(c.cap, 1)}. Concentra el ${fmt(pctCuello)} % del tiempo que los expedientes pasan en cola.</div></li>
+        ${mesFuera >= 0 ? `<li class="warn"><div>Las solicitudes presentadas a partir de <b style="font-weight:600">${MESES[Math.floor(mesFuera / DIAS_MES)]}</b> ya no se resuelven en plazo. Coincide con el pico de entrada de marzo y abril.</div></li>` : ''}
+        ${esperasExt.length ? `<li><div>Las esperas ajenas a la unidad suman ${fmt(esperasExt.reduce((a, x) => a + x.f.espera, 0))} días por expediente. La mayor es <b style="font-weight:600">${esc(esperasExt[0].f.nombre.toLowerCase())}</b> (${esperasExt[0].f.espera} días).</div></li>` : ''}
+        <li class="ok"><div>Registro, revisión y notificación tienen capacidad de sobra: su personal podría reforzar otras fases en los meses de más entrada.</div></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>¿Dónde se va el tiempo?</h2><p>Días hábiles medios que pasa un expediente en cada fase, incluidas colas y esperas externas.</p></div><span class="num small muted">Total ${fmt(tot)} días</span></div>
+      <div class="tbar">${tiempos.map(({ f, t }) => `<div style="flex:${t};background:${f === c && c.util > 0.85 ? 'var(--bad)' : `var(${COLORES_ETAPA[f.etapa]})`}" title="${esc(f.nombre)}: ${fmt(t, 1)} días">${t / tot > 0.08 ? fmt(t) + ' d' : ''}</div>`).join('')}</div>
+      <div class="legend">${tiempos.map(({ f, t }) => `<span><i style="background:${f === c && c.util > 0.85 ? 'var(--bad)' : `var(${COLORES_ETAPA[f.etapa]})`}"></i>${esc(f.nombre)} · <b class="num" style="color:var(--ink);font-weight:600">${fmt(t, 1)} d</b></span>`).join('')}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Flujo por fases</h2><p>Utilización: carga de trabajo frente a capacidad del personal asignado.</p></div></div>
+      <div class="flow">${ETAPAS.map(et => `<div class="stage"><h3>${et}</h3>${sim.fases.filter(f => f.etapa === et).map(f => { const [s, l] = estado(f.util); return `
+        <div class="fcard ${s === 'bad' ? 'hot' : ''}"><div class="t"><span>${esc(f.nombre)}</span><span class="chip ${s}">${l}</span></div>
+          <div class="row"><span>Espera media en cola</span><b>${fmt(f.colaMedia, 1)} d</b></div>
+          <div class="row"><span>Utilización</span><b>${fmt(Math.min(f.util, 9.99) * 100)} %</b></div>
+          <div class="meter"><i style="width:${Math.min(100, f.util * 100)}%;background:var(--${s})"></i></div>
+          <div class="row"><span>${staffTxt(f)} · ${f.ded} %</span><span>${fmt(f.cap, 1)}/día</span></div></div>`; }).join('')}</div>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h2>Tiempo de resolución según la fecha de entrada</h2><p>Días hábiles hasta resolver una solicitud presentada ese día.</p></div></div>
+        ${lineChart({ series: [{ data: sim.dias.map(d => d.est), color: 'var(--accent)', area: true }], yMax: yMaxT, ref: { v: P, label: `plazo · ${P} d` } })}</div>
+      <div class="panel"><div class="panel-head"><div><h2>Entradas y resoluciones por mes</h2><p>Cuando entra más de lo que se resuelve, crece la bolsa de pendientes.</p></div></div>
+        ${barsChart(meses, yMaxB)}<div class="legend"><span><i style="background:var(--base)"></i>Entradas</span><span><i style="background:var(--accent)"></i>Resoluciones</span></div></div>
+    </div>`;
+}
+
+// ============ Vista 4 · Simulación ============
+const ESC = { dem: 0, staff: {}, medidas: new Set() };
+let dia = DIAS - 1, play = null;
+function renderSim() {
+  const fasesAct = S.fases.filter(f => f.activa);
+  $('v-simulacion').innerHTML = `
+    <div class="head"><div><h1>Simulación</h1><p>Prueba cambios sobre la situación actual y compara el resultado. El escenario actual se calcula con los datos cargados.</p></div>
+      <button class="btn" data-act="resetEsc">Volver a la situación actual</button></div>
+    <div class="simgrid">
+      <aside>
+        <div class="panel ctl"><h3>Demanda</h3>
+          <div class="ctl-row"><span class="lbl">Variación de solicitudes</span><b class="num" id="demv">${ESC.dem > 0 ? '+' : ''}${ESC.dem} %</b></div>
+          <input type="range" id="dem" min="-30" max="50" step="5" value="${ESC.dem}">
+          <span class="small muted" id="demn">${fmt(S.demanda.anual * (1 + ESC.dem / 100))} solicitudes al año</span></div>
+        <div class="panel ctl"><h3>Personal por fase</h3>
+          ${fasesAct.map(f => { const d = ESC.staff[f.id] || 0, n = personas(f); return `<div class="ctl-row"><span class="lbl">${esc(f.nombre)}<small>${n}${d ? ` → <b style="color:var(--ink)">${n + d}</b>` : ''} ${n + d === 1 ? 'persona' : 'personas'} · ${f.personal[f.personal.length - 1].g}</small></span>
+            <span class="stepper"><button data-esc-staff="${f.id}" data-d="-1" aria-label="Quitar una persona">−</button><span>${d > 0 ? '+' : ''}${d}</span><button data-esc-staff="${f.id}" data-d="1" aria-label="Añadir una persona">+</button></span></div>`; }).join('')}</div>
+        <div class="panel ctl"><h3>Medidas</h3>
+          ${S.medidas.filter(m => fasesAct.some(f => f.id === m.fase)).map(m => `<label class="ctl-row" style="cursor:pointer"><span class="lbl">${esc(m.nombre)}<small>${m.tipo === 'auto' ? 'Automatización' : 'Simplificación'} · ${esc(S.fases.find(f => f.id === m.fase).nombre)}</small></span><input type="checkbox" class="switch" id="em-${m.id}" data-esc-med="${m.id}" ${ESC.medidas.has(m.id) ? 'checked' : ''}></label>`).join('')}
+          <a class="small" href="#procedimiento" data-goto-medidas style="color:var(--accent)">Configurar medidas</a></div>
+      </aside>
+      <div style="display:flex;flex-direction:column;gap:20px;min-width:0" id="sim-res"></div>
+    </div>`;
+  renderSimRes();
+}
+function delta(a, b, menosEsMejor = true, d = 0, suf = '') {
+  const x = b - a;
+  if (Math.abs(x) < Math.pow(10, -d) / 2) return `<span class="delta same">sin cambio</span>`;
+  const good = menosEsMejor ? x < 0 : x > 0;
+  return `<span class="delta ${good ? 'good' : 'badd'}">${x > 0 ? '+' : '−'}${fmt(Math.abs(x), d)}${suf}</span>`;
+}
+let SB, SE;
+function renderSimRes() {
+  SB = simular(); SE = simular(ESC);
+  const b = SB.kpi, e = SE.kpi, P = SB.P;
+  // Economía de las medidas activas
+  const meds = S.medidas.filter(m => ESC.medidas.has(m.id));
+  const soloMed = simular({ medidas: ESC.medidas });
+  const horasLib = SB.fases.reduce((a, f) => { const g = soloMed.fases.find(x => x.id === f.id); return a + (f.minEf - g.minEf) * g.carga * DIAS / 60; }, 0);
+  const ahorroBruto = SB.fases.reduce((a, f) => { const g = soloMed.fases.find(x => x.id === f.id); return a + (f.minEf - g.minEf) * g.carga * DIAS / 60 * f.costeHora; }, 0);
+  const inv = meds.reduce((a, m) => a + m.inv, 0), mant = meds.reduce((a, m) => a + m.mant, 0);
+  const neto = ahorroBruto - mant;
+  const cargas = meds.reduce((a, m) => a + m.carga, 0) * S.demanda.anual * (1 + ESC.dem / 100);
+  const costePers = Object.entries(ESC.staff).reduce((a, [id, d]) => { const f = S.fases.find(x => x.id === id); return a + d * grupo(f.personal[f.personal.length - 1].g).coste * f.ded / 100; }, 0);
+  const yMax = Math.ceil(Math.max(P * 1.25, ...SB.dias.map(d => d.est), ...SE.dias.map(d => d.est)) / 20) * 20;
+  const cambios = ESC.dem || Object.values(ESC.staff).some(Boolean) || ESC.medidas.size;
+  $('sim-res').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><span class="l">Tiempo medio</span><div class="cmp"><span class="v">${fmt(e.tMedio)} <small>días</small></span>${delta(b.tMedio, e.tMedio)}</div><span class="s">actual: ${fmt(b.tMedio)} días</span></div>
+      <div class="kpi"><span class="l">En plazo</span><div class="cmp"><span class="v">${fmt(e.pctPlazo)} <small>%</small></span>${delta(b.pctPlazo, e.pctPlazo, false, 0, ' pp')}</div><span class="s">actual: ${fmt(b.pctPlazo)} %</span></div>
+      <div class="kpi"><span class="l">Pendientes a fin de año</span><div class="cmp"><span class="v">${fmt(e.pendFin)}</span>${delta(b.pendFin, e.pendFin)}</div><span class="s">actual: ${fmt(b.pendFin)}</span></div>
+      <div class="kpi"><span class="l">Cuello de botella</span><span class="v" style="font-size:1.05rem;line-height:1.35;padding-block:6px">${esc(e.cuello.nombre)}</span><span class="s">${e.cuello.util > 1 ? 'saturado' : 'utilización ' + fmt(e.cuello.util * 100) + ' %'}</span></div>
+    </div>
+    ${!cambios ? `<div class="panel" style="background:var(--accent-soft);border-color:transparent"><p class="small"><b style="font-weight:600">Empieza por un cambio.</b> Añade una persona en ${esc(b.cuello.nombre.toLowerCase())} o activa una medida en el panel de la izquierda: los resultados se recalculan al momento.</p></div>` : ''}
+    <div class="panel"><div class="panel-head"><div><h2>Tiempo de resolución según la fecha de entrada</h2><p>Situación actual frente al escenario.</p></div>
+      <div class="legend" style="margin:0"><span><i style="background:var(--base)"></i>Actual</span><span><i style="background:var(--accent)"></i>Escenario</span></div></div>
+      ${lineChart({ series: [{ data: SB.dias.map(d => d.est), color: 'var(--base)', dash: true }, { data: SE.dias.map(d => d.est), color: 'var(--accent)', area: true }], yMax, ref: { v: P, label: `plazo · ${P} d` } })}</div>
+    <div class="panel"><div class="panel-head"><div><h2>Expedientes en cola, día a día</h2><p>Reproduce el año para ver cómo se forman y se vacían las colas en el escenario.</p></div></div>
+      <div class="player"><button class="btn" id="play">${play ? 'Pausa' : 'Reproducir'}</button><input type="range" id="dia" min="0" max="${DIAS - 1}" value="${dia}" aria-label="Día"><span class="num small" id="dial" style="min-width:110px"></span></div>
+      <div class="queues" id="queues" style="margin-top:16px"></div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Balance económico</h2><p>Medidas activas: ${meds.length || 'ninguna'}. Valores anuales.</p></div></div>
+      <div class="tscroll"><table><tbody>
+        <tr><td>Horas de trabajo liberadas</td><td class="r">${fmt(horasLib)} h <span class="muted">· ${fmt(horasLib / S.horasAnuales, 1)} personas equivalentes</span></td></tr>
+        <tr><td>Ahorro bruto en tiempo de personal</td><td class="r">${eur(ahorroBruto)}</td></tr>
+        <tr><td>Mantenimiento de las medidas</td><td class="r">${mant ? '−' : ''}${eur(mant)}</td></tr>
+        ${costePers ? `<tr><td>Coste del personal añadido o retirado</td><td class="r">${costePers > 0 ? '−' : '+'}${eur(Math.abs(costePers))}</td></tr>` : ''}
+        <tr><td><b style="font-weight:600">Ahorro neto</b></td><td class="r"><b style="font-weight:600">${eur(neto - costePers)}</b></td></tr>
+        <tr><td>Inversión inicial · amortización</td><td class="r">${eur(inv)} · ${inv && neto > 0 ? fmt(inv / neto, 1) + ' años' : '—'}</td></tr>
+        <tr><td>Menos cargas para los solicitantes</td><td class="r">${eur(cargas)}</td></tr>
+      </tbody></table></div></div>`;
+  drawQueues();
+}
+function drawQueues() {
+  const d = SE.dias[dia], P = SE.fases;
+  const maxQ = Math.max(50, ...SE.dias.flatMap(x => x.q));
+  $('dial').textContent = `Día ${dia + 1} · ${MESES[Math.min(11, Math.floor(dia / DIAS_MES))]} · ${fmt(d.pend)} en cola`;
+  $('queues').innerHTML = P.map((f, i) => `<div class="q"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span><div class="bar"><i class="${d.q[i] / f.cap > 10 ? 'hot' : ''}" style="width:${d.q[i] / maxQ * 100}%"></i></div><span class="num small" style="text-align:right">${fmt(d.q[i])}</span></div>`).join('');
+}
+function togglePlay() {
+  if (play) { clearInterval(play); play = null; }
+  else { if (dia >= DIAS - 1) dia = 0; play = setInterval(() => { dia++; if (dia >= DIAS - 1) { dia = DIAS - 1; clearInterval(play); play = null; $('play').textContent = 'Reproducir'; } $('dia').value = dia; drawQueues(); }, 40); }
+  $('play').textContent = play ? 'Pausa' : 'Reproducir';
+}
+
+// ============ Navegación y eventos ============
+const VIEWS = { procedimiento: renderProc, datos: renderDatos, diagnostico: renderDiag, simulacion: renderSim };
+function route() {
+  let v = location.hash.slice(1); if (!VIEWS[v]) v = 'diagnostico';
+  if (play) { clearInterval(play); play = null; }
+  for (const k in VIEWS) $('v-' + k).hidden = k !== v;
+  document.querySelectorAll('#steps a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  $('hdr-proc').textContent = S.proc.nombre;
+  VIEWS[v]();
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.cfg) { cfgTab = t.dataset.cfg; renderProc(); return; }
+  if (t.dataset.dt) { datosTab = t.dataset.dt; renderDatos(); return; }
+  if (t.dataset.staff) { e.preventDefault(); const f = S.fases.find(x => x.id === t.dataset.staff); const p = f.personal[+t.dataset.i]; p.n = Math.max(0, p.n + +t.dataset.d); const open = t.closest('details'); $('cfg-body').innerHTML = cfgBody(); const det = [...document.querySelectorAll('#cfg-body details')].find(d => d.querySelector(`[data-fase="${f.id}"]`)); if (det && open) det.open = true; return; }
+  if (t.dataset.escStaff) { const id = t.dataset.escStaff; const f = S.fases.find(x => x.id === id); const n = personas(f); ESC.staff[id] = Math.max(-n + 1, Math.min(10, (ESC.staff[id] || 0) + +t.dataset.d)); renderSim(); return; }
+  if (t.hasAttribute('data-goto-medidas')) { cfgTab = 'medidas'; return; }
+  if (t.id === 'play') { togglePlay(); return; }
+  const act = t.dataset.act;
+  if (act === 'resetEsc') { ESC.dem = 0; ESC.staff = {}; ESC.medidas.clear(); renderSim(); toast('Escenario restablecido a la situación actual'); }
+  if (act === 'aplicar') toast('Modelo ajustado con los datos de 2025');
+  if (act === 'addMedida') { S.medidas.push({ id: 'm' + Date.now(), tipo: 'auto', nombre: 'Nueva medida', fase: S.fases[0].id, param: 'min', modo: 'pct', v: 20, inv: 0, mant: 0, carga: 0 }); $('cfg-body').innerHTML = cfgBody(); toast('Medida añadida al final de la lista'); }
+  if (act === 'addFila') { toast('En la aplicación se añadirá una fila vacía'); }
+  if (act === 'addFase' || act === 'addGrupo' || act === 'todo') toast('Disponible en la aplicación; en la maqueta no está activo');
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.p) { const k = t.dataset.p; S.proc[k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value; $('hdr-proc').textContent = S.proc.nombre; if (k === 'plazo' || k === 'unidadPlazo') $('cfg-body').innerHTML = cfgBody(); return; }
+  if (t.dataset.d) { S.demanda[t.dataset.d] = +t.value; return; }
+  if (t.dataset.fase && t.dataset.k) { const f = S.fases.find(x => x.id === t.dataset.fase); f[t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; if (t.dataset.k === 'activa') t.closest('details').classList.toggle('off', !t.checked); return; }
+  if (t.dataset.grupo) { S.grupos[+t.dataset.grupo].coste = +t.value; $('cfg-body').innerHTML = cfgBody(); return; }
+  if (t.dataset.carga) { S.cargas[+t.dataset.carga].tipo = +t.value; $('cfg-body').innerHTML = cfgBody(); return; }
+  if (t.dataset.med) { const m = S.medidas[+t.dataset.med]; const k = t.dataset.k; m[k] = t.type === 'number' ? +t.value : t.value; if (k === 'tipo') $('cfg-body').innerHTML = cfgBody(); return; }
+  if (t.dataset.escMed) { t.checked ? ESC.medidas.add(t.dataset.escMed) : ESC.medidas.delete(t.dataset.escMed); renderSimRes(); return; }
+  if (t.id === 'file' && t.files[0]) leerFichero(t.files[0]);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'dem') { ESC.dem = +t.value; $('demv').textContent = `${ESC.dem > 0 ? '+' : ''}${ESC.dem} %`; $('demn').textContent = `${fmt(S.demanda.anual * (1 + ESC.dem / 100))} solicitudes al año`; renderSimRes(); }
+  if (t.id === 'dia') { dia = +t.value; drawQueues(); }
+});
+// Lectura real de un CSV para la vista previa
+function leerFichero(file) {
+  ficheroNombre = file.name;
+  if (!/\.(csv|txt)$/i.test(file.name)) { ficheroCargado = true; ficheroFilas = null; renderDatos(); toast('La lectura de Excel estará en la aplicación; la maqueta muestra el ejemplo'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    const lines = String(r.result).split(/\r?\n/).filter(Boolean);
+    const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+    ficheroFilas = lines.slice(1).map(l => l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()));
+    ficheroCargado = true; renderDatos(); toast(`${fmt(ficheroFilas.length)} filas leídas de ${file.name}`);
+  };
+  r.readAsText(file);
+}
+document.addEventListener('dragover', e => { const d = e.target.closest?.('#drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest?.('#drop'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', e => { const d = e.target.closest?.('#drop'); if (d) { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer.files[0]) leerFichero(e.dataTransfer.files[0]); } });
+
+route();
+</script>
