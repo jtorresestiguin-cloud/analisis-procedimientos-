@@ -1,5 +1,7 @@
 # formularios-pdf
 
+> Este repositorio contiene también la aplicación de **análisis de procedimientos**: ver [`docs/aplicacion.md`](docs/aplicacion.md).
+
 Herramienta para crear **formularios PDF rellenables** destinados a las **administraciones públicas**,
 organizados por **secciones** y configurables **según el procedimiento administrativo**.
 

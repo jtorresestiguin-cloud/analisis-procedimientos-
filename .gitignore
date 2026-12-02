@@ -4,3 +4,6 @@ build/
 dist/
 .venv/
 /salida/
+node_modules/
+/web/dist/
+/datos/
