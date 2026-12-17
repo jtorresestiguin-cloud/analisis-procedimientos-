@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from './api';
+import { api, MODO_NAVEGADOR } from './api';
 import { BotonBorrar, Selector } from './componentes';
 import { fecha } from './formato';
 import type { ProcedimientoResumen } from './tipos';
@@ -39,7 +39,7 @@ export function Inicio({ abrir }: { abrir: (id: number) => void }) {
         <div className="panel">
           <div className="panel-head"><div><h2>Guardados</h2></div>
             <input className="inp" style={{ maxWidth: 240 }} type="search" placeholder="Buscar por nombre o código SIA" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar procedimiento" /></div>
-          {lista === null ? <p className="muted">Cargando…</p> :
+          {lista === null ? <p className="muted">{MODO_NAVEGADOR ? 'Preparando la aplicación. La primera vez tarda unos segundos…' : 'Cargando…'}</p> :
             !lista.length ? <p className="vacio">{q ? 'Ningún procedimiento coincide con la búsqueda.' : 'Todavía no hay procedimientos. Crea el primero con el formulario.'}</p> :
               <ul className="lista-proc">
                 {lista.map(p => (

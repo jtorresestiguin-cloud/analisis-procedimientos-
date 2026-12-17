@@ -7,3 +7,4 @@ dist/
 node_modules/
 /web/dist/
 /datos/
+/web/dist-pages/

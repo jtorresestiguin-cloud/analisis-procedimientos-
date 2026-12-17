@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MODO_NAVEGADOR } from './api';
 import { Configuracion } from './config/Configuracion';
 import { Inicio } from './Inicio';
 import { Pendiente } from './Pendiente';
@@ -45,6 +46,7 @@ function Cabecera({ nombre, estado, pasos }: { nombre?: string; estado?: React.R
         </div>
         {pasos}
       </div>
+      {MODO_NAVEGADOR && <div className="aviso-demo"><div className="wrap">Versión de demostración: los procedimientos se guardan solo en este navegador.</div></div>}
     </header>
   );
 }

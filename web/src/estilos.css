@@ -289,3 +289,4 @@ h3.sub { margin: 26px 0 12px; font-size: 0.95rem; }
 .lista-proc .acciones { display: flex; gap: 4px; align-items: center; }
 .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
 @media (max-width: 860px) { .inicio { grid-template-columns: minmax(0, 1fr); } }
+.aviso-demo { background: var(--warn-soft); color: var(--warn); font-size: 0.8rem; padding-block: 6px; }

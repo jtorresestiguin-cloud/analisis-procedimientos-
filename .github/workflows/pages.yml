@@ -1,0 +1,67 @@
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [claude/stoic-dirac-h53zly]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pruebas del servidor
+        working-directory: servidor
+        run: |
+          pip install -e '.[dev]'
+          pytest -q
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Construir la web (modo navegador)
+        working-directory: web
+        run: |
+          npm ci
+          npm run build:navegador
+
+      - name: Añadir la maqueta
+        run: |
+          mkdir -p web/dist-pages/maqueta
+          {
+            echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            echo '<style>body{margin:0}[hidden]{display:none!important}</style></head><body>'
+            cat docs/maqueta/index.html
+            echo '</body></html>'
+          } > web/dist-pages/maqueta/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist-pages
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

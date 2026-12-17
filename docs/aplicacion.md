@@ -60,3 +60,17 @@ Variables de entorno:
 | GET | `/api/procedimientos/{id}/resumen` | Plazo, costes, capacidad por fase y cargas |
 
 La documentación interactiva está en `/docs` con el servidor en marcha.
+
+## Versión publicada (GitHub Pages)
+
+GitHub Pages solo sirve ficheros estáticos, así que la versión publicada no usa el servidor:
+ejecuta en el navegador, con [Pyodide](https://pyodide.org), los mismos módulos Python de
+validación, catálogo y cálculos (`esquemas.py`, `catalogo.py`, `calculos.py`, `errores.py`).
+Las rutas de la API se reproducen en `web/src/navegador/api_navegador.py`, y una prueba
+(`servidor/tests/test_api_navegador.py`) comprueba que responden igual que el servidor.
+
+- Los procedimientos se guardan solo en el navegador de cada persona (almacenamiento local).
+- La primera carga descarga Pyodide (unos segundos); después queda en la caché del navegador.
+- `npm run build:navegador` genera la versión en `web/dist-pages`.
+- El flujo `.github/workflows/pages.yml` pasa las pruebas, construye la web, añade la maqueta en
+  `/maqueta/` y la despliega en cada envío a la rama de desarrollo.

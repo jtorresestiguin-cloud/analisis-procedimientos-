@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:navegador": "tsc --noEmit && vite build --mode navegador --base ./ --outDir dist-pages"
   },
   "dependencies": {
     "react": "18.3.1",
